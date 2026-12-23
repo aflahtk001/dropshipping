@@ -1,4 +1,4 @@
-import { CURRENCY, LOCALE } from '../config/store'
+import { CURRENCY, LOCALE } from '../config/store.js'
 
 export function formatPrice(price) {
   const value = Number(price)

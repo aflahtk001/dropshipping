@@ -43,6 +43,8 @@ On Vercel, Netlify or a similar host, import this repository and use:
 | Output folder | `dist` |
 | Environment variables | `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` |
 
+On Cloudflare Pages, the `functions` folder also gives product links a preview with the photo, name and price in WhatsApp and other apps. It needs no setup beyond the two variables above. Other hosts work without previews.
+
 Page links such as `/product/...` already work on both, through `vercel.json` and `public/_redirects`.
 
 ## Where to change things
@@ -52,4 +54,5 @@ Page links such as `/product/...` already work on both, through `vercel.json` an
 | Currency, delivery and ordering text | `src/config/store.js` |
 | Categories and their fields | `src/config/categoryFields.js` |
 | Colour themes | `src/config/themes.js` |
+| App name and icons | `public/manifest.webmanifest` and `public/icons` |
 | Database rules | `supabase/schema.sql` |

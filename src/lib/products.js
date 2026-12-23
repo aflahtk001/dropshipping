@@ -1,4 +1,5 @@
 import { compressToWebp } from './image'
+import { idRange } from './links'
 import { supabase } from './supabase'
 
 const BUCKET = 'product-images'
@@ -14,9 +15,8 @@ export const fetchProducts = async () =>
 /** The product whose id starts with `start`, or null. */
 export async function fetchProduct(start) {
   if (!start) return null
-  // An id can't be searched as text, so look between the lowest and the highest one with this start.
-  const fill = (digit) => start + '00000000-0000-0000-0000-000000000000'.slice(start.length).replaceAll('0', digit)
-  const found = unwrap(await supabase.from('products').select('*').gte('id', fill('0')).lte('id', fill('f')).order('created_at').limit(1))
+  const [lowest, highest] = idRange(start)
+  const found = unwrap(await supabase.from('products').select('*').gte('id', lowest).lte('id', highest).order('created_at').limit(1))
   return found[0] ?? null
 }
 

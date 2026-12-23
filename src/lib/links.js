@@ -23,3 +23,7 @@ export function idFromSlug(slug) {
   if (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(slug)) return slug.toLowerCase()
   return slug.match(new RegExp(`(?:^|-)([0-9a-f]{${CODE_LENGTH}})$`, 'i'))?.[1].toLowerCase()
 }
+
+/** The lowest and the highest id with this start. An id can't be searched as text, so products are found between the two. */
+export const idRange = (start) =>
+  ['0', 'f'].map((digit) => start + '00000000-0000-0000-0000-000000000000'.slice(start.length).replaceAll('0', digit))
