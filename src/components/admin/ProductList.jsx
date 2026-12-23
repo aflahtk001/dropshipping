@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ChatCircleTextIcon, PackageIcon, PencilSimpleIcon, StarIcon, TrashIcon, WarningIcon } from '@phosphor-icons/react'
+import { ChatCircleTextIcon, PackageIcon, PencilSimpleIcon, TrashIcon, WarningIcon } from '@phosphor-icons/react'
 import { getCategory } from '../../config/categoryFields'
 import { useStore } from '../../context/StoreContext'
 import { useToast } from '../../context/ToastContext'
@@ -79,7 +79,6 @@ export default function ProductList({ products, sellers, onEdit, onReviews }) {
                   {getCategory(product.category).label}
                 </span>
                 <span className="font-semibold">{formatPrice(product.price)}</span>
-                {product.is_featured && <StarIcon weight="fill" className="size-4" aria-label="Featured" />}
               </p>
               <div className="mt-auto flex gap-2 max-md:pt-1.5 md:mt-0 md:shrink-0">
                 <button onClick={() => onEdit(product)} aria-label={`Edit ${product.name}`} className="pill min-w-11 flex-1 gap-1.5 bg-ink px-2 text-white md:flex-none md:px-5">

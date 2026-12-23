@@ -175,7 +175,6 @@ function ProductView({ product, shared }) {
             <div>
               <div className="flex gap-2 text-xs font-semibold">
                 <span className="rounded-full bg-(--badge-bg) px-3 py-1.5 text-(--card-text)">{category.label}</span>
-                {product.is_featured && <span className="rounded-full border border-line bg-white px-3 py-1.5">Featured</span>}
               </div>
               <h1 className="mt-3 text-[26px] leading-8 font-bold break-words text-balance lg:text-4xl lg:leading-tight">{product.name}</h1>
               <p className="mt-1 break-words text-muted lg:mt-2 lg:text-lg">{product.main_highlight}</p>

@@ -17,9 +17,6 @@ import RingIcon from '../components/RingIcon'
  * topFields:   the three facts shown side by side on the product page, in order. A long text
  *              value moves down to Product Details when a shorter fact can take its place.
  */
-/** Featured products have this colour in the shop list, whatever their category. */
-const FEATURED_COLOR = '#9A6A12'
-
 const YES_NO = ['Yes', 'No']
 
 const FEATURES = {
@@ -138,7 +135,7 @@ export const DEFAULT_CATEGORY = 'dress'
 export const getCategory = (id) => CATEGORIES.find((c) => c.id === id)
 
 /** The colour of a product in the shop list. */
-export const listColor = (product) => (product.is_featured ? FEATURED_COLOR : getCategory(product.category)?.color)
+export const listColor = (product) => getCategory(product.category)?.color
 
 export const getOptions = (field, details) =>
   field.optionsBy

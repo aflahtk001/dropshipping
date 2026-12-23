@@ -28,7 +28,6 @@ function initialForm(product, lastNumber) {
     main_highlight: product?.main_highlight ?? '',
     description: product?.description ?? '',
     whatsapp_number: product?.whatsapp_number ?? lastNumber ?? '',
-    is_featured: product?.is_featured ?? false,
     color_theme: product?.color_theme ?? DEFAULT_THEME,
     category: product?.category ?? DEFAULT_CATEGORY,
     cod: hasCod(product),
@@ -222,10 +221,6 @@ export default function ProductForm({ product, lastNumber, onDirty, onDone, onCa
           <Switch
             label="Cash on Delivery" hint="Shown clearly on the product page either way"
             checked={form.cod} onChange={(value) => set('cod', value)}
-          />
-          <Switch
-            label="Featured" hint='Gives it a "Featured" label and the Featured colour in the shop list'
-            checked={form.is_featured} onChange={(value) => set('is_featured', value)}
           />
 
           <Field name="color_theme" label="Color Theme" required error={errors.color_theme} hint="Used on this product's own page. In the shop list, each category has one colour.">

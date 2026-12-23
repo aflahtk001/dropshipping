@@ -11,7 +11,7 @@ import { productPath } from '../lib/links'
 const MAX_COLORS = 4
 
 /**
- * The one product card used everywhere, in the colour of its category, or of Featured.
+ * The one product card used everywhere, in the colour of its category.
  * The name always reserves two lines and the highlight one, so all cards in a row line up.
  * The product link is stretched over the whole card, below the save button.
  */
@@ -32,11 +32,6 @@ export default function ProductCard({ product, index = 0 }) {
           <div className="absolute inset-0 hidden opacity-0 transition-opacity duration-500 group-hover:opacity-100 md:block">
             <ProductImage src={secondPhoto} className="size-full" />
           </div>
-        )}
-        {product.is_featured && (
-          <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-(--accent-bg) py-1 pr-2.5 pl-2 text-[11px] max-[359px]:p-1.5 font-semibold text-(--accent-text) lg:top-3 lg:left-3">
-            <StarIcon weight="fill" className="size-3" aria-hidden /> <span className="max-[359px]:sr-only">Featured</span>
-          </span>
         )}
       </div>
 

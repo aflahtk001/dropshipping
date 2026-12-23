@@ -18,9 +18,9 @@ import { productPath } from '../lib/links'
 const TABS = [{ id: null, label: 'All', icon: SquaresFourIcon }, ...CATEGORIES]
 const PREVIEW_COUNT = 4
 
-/** Large screens only: one product, next to the categories. */
+/** Large screens only: the newest product with a photo, next to the categories. */
 function Hero({ products }) {
-  const product = products.find((p) => p.is_featured && p.images?.length) ?? products[0]
+  const product = products.find((p) => p.images?.length) ?? products[0]
   return (
     <div className="hidden animate-rise gap-5 md:grid lg:grid-cols-[1.9fr_1fr]">
       <Link
@@ -29,7 +29,7 @@ function Hero({ products }) {
         className="group grid min-h-90 grid-cols-2 overflow-hidden rounded-[32px] bg-(--card-bg) text-(--card-text) xl:min-h-110"
       >
         <span className="flex min-w-0 flex-col items-start justify-center p-8 xl:p-12">
-          <span className="rounded-full bg-(--badge-bg) px-3 py-1.5 text-xs font-semibold">{product.is_featured ? 'Featured' : 'Just in'}</span>
+          <span className="rounded-full bg-(--badge-bg) px-3 py-1.5 text-xs font-semibold">Just in</span>
           <span className="mt-4 line-clamp-3 text-3xl leading-tight font-bold break-words text-balance xl:text-[44px] xl:leading-[1.1]">{product.name}</span>
           <span className="mt-3 line-clamp-2 max-w-full break-words xl:text-lg">{product.main_highlight}</span>
           <span className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
