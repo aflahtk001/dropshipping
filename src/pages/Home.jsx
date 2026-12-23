@@ -13,6 +13,7 @@ import { CATEGORIES, getCategory } from '../config/categoryFields'
 import { themeVars } from '../config/themes'
 import { useStore } from '../context/StoreContext'
 import { formatPrice } from '../lib/format'
+import { productPath } from '../lib/links'
 
 const TABS = [{ id: null, label: 'All', icon: SquaresFourIcon }, ...CATEGORIES]
 const PREVIEW_COUNT = 4
@@ -23,7 +24,7 @@ function Hero({ products }) {
   return (
     <div className="hidden animate-rise gap-5 md:grid lg:grid-cols-[1.9fr_1fr]">
       <Link
-        to={`/product/${product.id}`}
+        to={productPath(product)}
         style={themeVars(product.color_theme)}
         className="group grid min-h-90 grid-cols-2 overflow-hidden rounded-[32px] bg-(--card-bg) text-(--card-text) xl:min-h-110"
       >

@@ -6,9 +6,10 @@ import ScrollRow from '../ScrollRow'
 /**
  * Phones: edge-to-edge swipeable photos that stay in place while the sheet with the rest of the page slides up over them.
  * Larger screens: photos on the left, staying in view, and `children` in a column beside them.
+ * `alone`: there is no site header to stay clear of.
  * `overlay` floats on the photo; `children` is the sheet's content, below the thumbnails.
  */
-export default function Gallery({ product, overlay, children }) {
+export default function Gallery({ product, alone, overlay, children }) {
   const images = product.images?.length ? product.images : [null]
   const [index, setIndex] = useState(0)
   const track = useRef(null)
@@ -30,7 +31,7 @@ export default function Gallery({ product, overlay, children }) {
 
   return (
     <div className="md:grid md:grid-cols-2 md:items-start md:gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
-      <div className="sticky top-0 md:top-36 xl:top-25 lg:flex lg:flex-row-reverse lg:gap-3">
+      <div className={`sticky top-0 ${alone ? 'md:top-8' : 'md:top-36 xl:top-25'} lg:flex lg:flex-row-reverse lg:gap-3`}>
         <div className="relative min-w-0 md:overflow-hidden md:rounded-[28px] lg:flex-1">
           <div
             ref={track}

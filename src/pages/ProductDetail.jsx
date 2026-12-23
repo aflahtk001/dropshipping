@@ -11,6 +11,7 @@ import Reviews, { ReviewPhoto } from '../components/product/Reviews'
 import Stars from '../components/Stars'
 import { Accordion, Highlights, OpenSection, Specs } from '../components/product/ProductInfo'
 import SaveButton from '../components/SaveButton'
+import ShareButton from '../components/ShareButton'
 import WhatsappIcon from '../components/WhatsappIcon'
 import { DetailSkeleton } from '../components/Skeletons'
 import { getCategory, splitDetails } from '../config/categoryFields'
@@ -18,12 +19,14 @@ import { STORE_SECTIONS } from '../config/store'
 import { themeVars } from '../config/themes'
 import { useStore } from '../context/StoreContext'
 import { formatPrice, formatValue, whatsappUrl } from '../lib/format'
+import { idFromSlug, productPath, sharedPath } from '../lib/links'
 import { buyOptions, hasCod, packName, packSaving } from '../lib/packs'
 import { fetchProduct } from '../lib/products'
 import { averageRating, getReviews } from '../lib/reviews'
 
-export default function ProductDetail() {
-  const { id } = useParams()
+/** `shared`: opened from a share link. Shows this product only, with no way into the rest of the shop. */
+export default function ProductDetail({ shared }) {
+  const id = idFromSlug(useParams().slug)
   const { products } = useStore()
   const [result, setResult] = useState({}) // { id, product } or { id, error }
   const [attempt, setAttempt] = useState(0)
@@ -40,9 +43,9 @@ export default function ProductDetail() {
 
   // Show the copy from the shop list at once, then swap in the fresh row.
   const fresh = result.id === id ? result : {}
-  const product = fresh.product === undefined ? products.find((p) => p.id === id) : fresh.product
+  const product = fresh.product === undefined ? products.find((p) => id && p.id.startsWith(id)) : fresh.product
 
-  if (product) return <ProductView key={product.id} product={product} />
+  if (product) return <ProductView key={product.id} product={product} shared={shared} />
   if (fresh.product === undefined && !fresh.error) return <DetailSkeleton />
 
   return (
@@ -62,7 +65,7 @@ export default function ProductDetail() {
         </EmptyState>
       ) : (
         <EmptyState icon={MagnifyingGlassMinusIcon} title="Product not found" text="It may have been sold out or removed.">
-          <Link to="/" className="pill bg-ink text-white">Go to the shop</Link>
+          {!shared && <Link to="/" className="pill bg-ink text-white">Go to the shop</Link>}
         </EmptyState>
       )}
     </div>
@@ -71,7 +74,7 @@ export default function ProductDetail() {
 
 const FLOATING = 'rounded-full bg-white/90 text-text shadow-sm'
 
-function ProductView({ product }) {
+function ProductView({ product, shared }) {
   const navigate = useNavigate()
   const category = getCategory(product.category)
   const details = product.details ?? {}
@@ -127,9 +130,9 @@ function ProductView({ product }) {
     ? `Choose ${missing.join(' and ')}`
     : qty === 1 ? picksFor(0).map(([, v]) => v).join(', ') : ''
 
-  // Opened from a shared link there is no page to go back to, so go to the shop instead.
+  // Opened from a link there is no page to go back to, so go to the shop instead.
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'))
-  const pageUrl = `${window.location.origin}/product/${product.id}`
+  const pageUrl = window.location.origin + (shared ? sharedPath(product) : productPath(product))
 
   const buyLink = (className) => (
     <a
@@ -145,22 +148,26 @@ function ProductView({ product }) {
   return (
     <div style={themeVars(product.color_theme)}>
       <title>{product.name}</title>
-      <main className="md:mx-auto md:max-w-[1280px] md:px-8 md:pb-16">
-        <nav aria-label="Breadcrumb" className="hidden min-h-15 items-center gap-2 text-sm text-muted md:flex">
+      <main className={`md:mx-auto md:max-w-[1280px] md:px-8 md:pb-16 ${shared ? 'md:pt-8' : ''}`}>
+        {!shared && <nav aria-label="Breadcrumb" className="hidden min-h-15 items-center gap-2 text-sm text-muted md:flex">
           <Link to="/" className="hover:text-text">Shop</Link>
           <span aria-hidden>/</span>
           <Link to={`/?category=${category.id}`} className="shrink-0 hover:text-text">{category.label}</Link>
           <span aria-hidden>/</span>
           <span className="truncate text-text" aria-current="page">{product.name}</span>
-        </nav>
+        </nav>}
         <Gallery
           product={product}
+          alone={shared}
           overlay={
-            <div className="absolute inset-x-4 top-[max(1rem,env(safe-area-inset-top))] flex justify-between md:justify-end">
-              <button onClick={goBack} aria-label="Back" className={`grid size-11 place-items-center md:hidden ${FLOATING}`}>
-                <CaretLeftIcon weight="bold" className="size-6" aria-hidden />
-              </button>
-              <SaveButton product={product} className={FLOATING} />
+            <div className="absolute inset-x-4 top-[max(1rem,env(safe-area-inset-top))] flex gap-2">
+              {!shared && (
+                <button onClick={goBack} aria-label="Back" className={`grid size-11 place-items-center md:hidden ${FLOATING}`}>
+                  <CaretLeftIcon weight="bold" className="size-6" aria-hidden />
+                </button>
+              )}
+              <ShareButton product={product} className={`ml-auto ${FLOATING}`} />
+              {!shared && <SaveButton product={product} className={FLOATING} />}
             </div>
           }
         >

@@ -6,6 +6,7 @@ import { formatPrice } from '../lib/format'
 import { averageRating, getReviews } from '../lib/reviews'
 import ProductImage from './ProductImage'
 import SaveButton from './SaveButton'
+import { productPath } from '../lib/links'
 
 const MAX_COLORS = 4
 
@@ -52,7 +53,7 @@ export default function ProductCard({ product, index = 0 }) {
           )}
         </div>
         <h3 className="mt-1.5 line-clamp-2 min-h-10 text-[15px] leading-5 font-bold break-words lg:min-h-12 lg:text-lg lg:leading-6">
-          <Link to={`/product/${product.id}`} className="outline-none after:absolute after:inset-0 after:rounded-[26px] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 lg:after:rounded-[30px]">
+          <Link to={productPath(product)} className="outline-none after:absolute after:inset-0 after:rounded-[26px] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 lg:after:rounded-[30px]">
             {product.name}
           </Link>
         </h3>

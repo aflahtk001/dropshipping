@@ -2,11 +2,12 @@ import { Link } from 'react-router-dom'
 import { TrashIcon } from '@phosphor-icons/react'
 import { formatPrice } from '../lib/format'
 import ProductImage from './ProductImage'
+import { productPath } from '../lib/links'
 
 export default function ProductRow({ product, onOpen, onRemove }) {
   return (
     <li className="flex items-center gap-3 rounded-3xl border border-line bg-white p-2.5">
-      <Link to={`/product/${product.id}`} onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl">
+      <Link to={productPath(product)} onClick={onOpen} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl">
         <ProductImage src={product.images?.[0]} className="size-18 shrink-0 rounded-2xl" />
         <span className="min-w-0">
           <span className="block truncate font-semibold">{product.name}</span>

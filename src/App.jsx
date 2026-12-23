@@ -16,11 +16,12 @@ export default function App() {
   const { pathname } = useLocation()
   return (
     <Layout>
-      {pathname !== '/admin' && <SiteHeader />}
+      {pathname !== '/admin' && !pathname.startsWith('/p/') && <SiteHeader />}
       <div key={pathname} className="animate-page">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/product/:id" element={<ProductDetail />} />
+          <Route path="/product/:slug" element={<ProductDetail />} />
+          <Route path="/p/:slug" element={<ProductDetail shared />} />
           <Route path="/sell" element={<Sell />} />
           <Route
             path="/admin"

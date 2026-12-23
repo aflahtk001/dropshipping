@@ -11,11 +11,13 @@ const unwrap = ({ data, error }) => {
 export const fetchProducts = async () =>
   unwrap(await supabase.from('products').select('*').order('created_at', { ascending: false }))
 
-export async function fetchProduct(id) {
-  const { data, error } = await supabase.from('products').select('*').eq('id', id).maybeSingle()
-  if (error?.code === '22P02') return null // the id in the URL is not a valid uuid
-  if (error) throw error
-  return data
+/** The product whose id starts with `start`, or null. */
+export async function fetchProduct(start) {
+  if (!start) return null
+  // An id can't be searched as text, so look between the lowest and the highest one with this start.
+  const fill = (digit) => start + '00000000-0000-0000-0000-000000000000'.slice(start.length).replaceAll('0', digit)
+  const found = unwrap(await supabase.from('products').select('*').gte('id', fill('0')).lte('id', fill('f')).order('created_at').limit(1))
+  return found[0] ?? null
 }
 
 export async function saveProduct(id, values) {
