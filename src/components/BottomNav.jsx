@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { HeartIcon, HouseIcon, SquaresFourIcon, UserIcon } from '@phosphor-icons/react'
 import { CATEGORIES } from '../config/categoryFields'
+import { themeVars } from '../config/themes'
 import { useStore } from '../context/StoreContext'
 import { useSession } from '../lib/access'
 import Drawer from './Drawer'
@@ -77,12 +78,12 @@ export default function BottomNav({ isHome }) {
         {drawer === 'categories' ? (
           <Drawer title="Categories" onClose={close}>
             <ul className="grid grid-cols-2 gap-3">
-              {CATEGORIES.map(({ id, label, icon: Icon }) => {
+              {CATEGORIES.map(({ id, label, color, icon: Icon }) => {
                 const count = products.filter((p) => p.category === id).length
                 return (
                   <li key={id}>
                     <Link to={`/?category=${id}`} onClick={close} className="flex items-center gap-3 rounded-3xl border border-line bg-white p-3">
-                      <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface"><Icon weight="duotone" className="size-6" /></span>
+                      <span style={themeVars(color)} className="grid size-11 shrink-0 place-items-center rounded-full bg-(--badge-bg) text-(--accent-bg)"><Icon weight="duotone" className="size-6" /></span>
                       <span className="text-sm font-semibold">
                         {label}
                         <span className="block font-normal text-muted">{count} {count === 1 ? 'item' : 'items'}</span>

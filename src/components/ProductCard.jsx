@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { StarIcon } from '@phosphor-icons/react'
-import { getCategory } from '../config/categoryFields'
-import { themeVars } from '../config/themes'
+import { getCategory, listColor } from '../config/categoryFields'
+import { getTheme, themeVars } from '../config/themes'
 import { formatPrice } from '../lib/format'
 import { averageRating, getReviews } from '../lib/reviews'
 import ProductImage from './ProductImage'
@@ -11,7 +11,7 @@ import { productPath } from '../lib/links'
 const MAX_COLORS = 4
 
 /**
- * The one product card used everywhere, in the product's own theme colours.
+ * The one product card used everywhere, in the colour of its category, or of Featured.
  * The name always reserves two lines and the highlight one, so all cards in a row line up.
  * The product link is stretched over the whole card, below the save button.
  */
@@ -22,7 +22,7 @@ export default function ProductCard({ product, index = 0 }) {
 
   return (
     <article
-      style={{ ...themeVars(product.color_theme), '--i': index }}
+      style={{ ...themeVars(listColor(product)), '--i': index }}
       className="group stagger relative isolate flex animate-rise flex-col rounded-[26px] bg-white p-1.5 shadow-sm ring-1 shadow-black/5 ring-black/5 transition-shadow duration-300 hover:shadow-xl hover:shadow-black/10 lg:rounded-[30px] lg:p-2"
     >
       <div className="relative aspect-[4/5] overflow-hidden rounded-[20px] bg-(--card-bg) lg:rounded-[22px]">
@@ -34,15 +34,15 @@ export default function ProductCard({ product, index = 0 }) {
           </div>
         )}
         {product.is_featured && (
-          <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-white/95 py-1 pr-2.5 pl-2 text-[11px] max-[359px]:p-1.5 font-semibold text-text lg:top-3 lg:left-3">
-            <StarIcon weight="fill" className="size-3 text-(--accent-bg)" aria-hidden /> <span className="max-[359px]:sr-only">Featured</span>
+          <span className="absolute top-2 left-2 flex items-center gap-1 rounded-full bg-(--accent-bg) py-1 pr-2.5 pl-2 text-[11px] max-[359px]:p-1.5 font-semibold text-(--accent-text) lg:top-3 lg:left-3">
+            <StarIcon weight="fill" className="size-3" aria-hidden /> <span className="max-[359px]:sr-only">Featured</span>
           </span>
         )}
       </div>
 
       <div className="flex flex-1 flex-col px-1.5 pt-3 pb-1.5 lg:px-2.5 lg:pt-4 lg:pb-2">
         <div className="flex h-4 items-center justify-between gap-2 text-xs text-muted">
-          <span className="truncate">{getCategory(product.category)?.label}</span>
+          <span className="truncate font-semibold" style={{ color: getTheme(getCategory(product.category)?.color).accentBg }}>{getCategory(product.category)?.label}</span>
           {reviews.length > 0 && (
             <span className="flex shrink-0 items-center gap-1 font-semibold text-text">
               <StarIcon weight="fill" className="size-3.5 text-(--accent-bg)" aria-hidden />

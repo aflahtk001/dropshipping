@@ -12,9 +12,14 @@ import RingIcon from '../components/RingIcon'
  * section:     shown as its own section on the product page instead of in Product Details.
  *              list (bullets), steps (numbered), rows (one "Label: value" per line),
  *              qa (one "Question? Answer" per line) or text.
+ * color:       every product of the category has this colour in the shop list. On its own page a product
+ *              shows the Color Theme picked in admin.
  * topFields:   the three facts shown side by side on the product page, in order. A long text
  *              value moves down to Product Details when a shorter fact can take its place.
  */
+/** Featured products have this colour in the shop list, whatever their category. */
+const FEATURED_COLOR = '#9A6A12'
+
 const YES_NO = ['Yes', 'No']
 
 const FEATURES = {
@@ -31,6 +36,7 @@ export const CATEGORIES = [
   {
     id: 'dress',
     label: 'Dress',
+    color: '#A8475C',
     icon: TShirtIcon,
     topFields: ['colors', 'sizes', 'dressType'],
     fields: [
@@ -73,6 +79,7 @@ export const CATEGORIES = [
   {
     id: 'toys',
     label: 'Toys',
+    color: '#1D6C9C',
     icon: LegoSmileyIcon,
     topFields: ['ageGroup', 'material', 'battery'],
     fields: [
@@ -91,6 +98,7 @@ export const CATEGORIES = [
   {
     id: 'gift_items',
     label: 'Gift Items',
+    color: '#3C7A56',
     icon: GiftIcon,
     topFields: ['occasion', 'personalization', 'giftWrap'],
     fields: [
@@ -108,6 +116,7 @@ export const CATEGORIES = [
   {
     id: 'ornaments',
     label: 'Ornaments',
+    color: '#75508C',
     icon: RingIcon,
     topFields: ['ornamentType', 'material', 'weight'],
     fields: [
@@ -127,6 +136,9 @@ export const CATEGORIES = [
 export const DEFAULT_CATEGORY = 'dress'
 
 export const getCategory = (id) => CATEGORIES.find((c) => c.id === id)
+
+/** The colour of a product in the shop list. */
+export const listColor = (product) => (product.is_featured ? FEATURED_COLOR : getCategory(product.category)?.color)
 
 export const getOptions = (field, details) =>
   field.optionsBy

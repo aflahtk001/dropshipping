@@ -224,11 +224,11 @@ export default function ProductForm({ product, lastNumber, onDirty, onDone, onCa
             checked={form.cod} onChange={(value) => set('cod', value)}
           />
           <Switch
-            label="Featured" hint='Shows a "Featured" label on the product card'
+            label="Featured" hint='Gives it a "Featured" label and the Featured colour in the shop list'
             checked={form.is_featured} onChange={(value) => set('is_featured', value)}
           />
 
-          <Field name="color_theme" label="Color Theme" required error={errors.color_theme}>
+          <Field name="color_theme" label="Color Theme" required error={errors.color_theme} hint="Used on this product's own page. In the shop list, each category has one colour.">
             {(props) => (
               <ThemePicker
                 value={form.color_theme}

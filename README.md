@@ -52,7 +52,7 @@ Page links such as `/product/...` already work on both, through `vercel.json` an
 | What | File |
 | --- | --- |
 | Currency, delivery and ordering text | `src/config/store.js` |
-| Categories and their fields | `src/config/categoryFields.js` |
+| Categories, their fields and their colours in the shop list | `src/config/categoryFields.js` |
 | Colour themes | `src/config/themes.js` |
 | App name and icons | `public/manifest.webmanifest` and `public/icons` |
 | Database rules | `supabase/schema.sql` |

@@ -9,7 +9,7 @@ import ProductImage from '../components/ProductImage'
 import ScrollRow from '../components/ScrollRow'
 import SearchBox from '../components/SearchBox'
 import { HomeSkeleton } from '../components/Skeletons'
-import { CATEGORIES, getCategory } from '../config/categoryFields'
+import { CATEGORIES, getCategory, listColor } from '../config/categoryFields'
 import { themeVars } from '../config/themes'
 import { useStore } from '../context/StoreContext'
 import { formatPrice } from '../lib/format'
@@ -18,14 +18,14 @@ import { productPath } from '../lib/links'
 const TABS = [{ id: null, label: 'All', icon: SquaresFourIcon }, ...CATEGORIES]
 const PREVIEW_COUNT = 4
 
-/** Large screens only: one product in its own colours, next to the categories. */
+/** Large screens only: one product, next to the categories. */
 function Hero({ products }) {
   const product = products.find((p) => p.is_featured && p.images?.length) ?? products[0]
   return (
     <div className="hidden animate-rise gap-5 md:grid lg:grid-cols-[1.9fr_1fr]">
       <Link
         to={productPath(product)}
-        style={themeVars(product.color_theme)}
+        style={themeVars(listColor(product))}
         className="group grid min-h-90 grid-cols-2 overflow-hidden rounded-[32px] bg-(--card-bg) text-(--card-text) xl:min-h-110"
       >
         <span className="flex min-w-0 flex-col items-start justify-center p-8 xl:p-12">
@@ -44,12 +44,12 @@ function Hero({ products }) {
         </span>
       </Link>
       <ul className="grid grid-cols-4 gap-4 lg:grid-cols-2 lg:gap-5">
-        {CATEGORIES.map(({ id, label, icon: Icon }) => {
+        {CATEGORIES.map(({ id, label, color, icon: Icon }) => {
           const count = products.filter((p) => p.category === id).length
           return (
             <li key={id}>
               <Link to={`/?category=${id}`} className="flex h-full flex-col justify-between gap-5 rounded-3xl border border-line bg-white p-5 transition duration-300 hover:-translate-y-0.5 hover:border-muted/50 hover:shadow-lg hover:shadow-black/5">
-                <span className="grid size-13 place-items-center rounded-full bg-surface"><Icon weight="duotone" className="size-7" aria-hidden /></span>
+                <span style={themeVars(color)} className="grid size-13 place-items-center rounded-full bg-(--badge-bg) text-(--accent-bg)"><Icon weight="duotone" className="size-7" aria-hidden /></span>
                 <span className="font-semibold">
                   {label}
                   <span className="block text-sm font-normal text-muted">{count} {count === 1 ? 'item' : 'items'}</span>
@@ -182,7 +182,7 @@ export default function Home() {
 
           <nav aria-label="Categories">
             <ScrollRow className="gap-2 px-4 py-3">
-              {TABS.map(({ id, label, icon: Icon }) => {
+              {TABS.map(({ id, label, color, icon: Icon }) => {
                 const current = id === (active?.id ?? null) && category !== 'new'
                 return (
                   <Link
@@ -197,7 +197,14 @@ export default function Home() {
                     }}
                     className="flex w-18 shrink-0 flex-col items-center gap-2 text-[13px] font-medium"
                   >
-                    <span className={`grid size-15 place-items-center rounded-full transition ${current ? 'bg-ink text-white' : 'border border-line bg-white'}`}>
+                    <span
+                      style={color && themeVars(color)}
+                      className={`grid size-15 place-items-center rounded-full transition ${
+                        color
+                          ? current ? 'bg-(--accent-bg) text-(--accent-text)' : 'bg-(--badge-bg) text-(--accent-bg)'
+                          : current ? 'bg-ink text-white' : 'border border-line bg-white'
+                      }`}
+                    >
                       <Icon weight={current ? 'fill' : 'duotone'} className="size-7" aria-hidden />
                     </span>
                     {label}
