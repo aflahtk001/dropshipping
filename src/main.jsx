@@ -18,3 +18,8 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </StrictMode>,
 )
+
+// Lets the installed app open without internet (public/sw.js). Off while developing, so changes always show.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch((error) => console.warn('No offline support:', error.message)))
+}

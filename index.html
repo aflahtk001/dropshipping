@@ -3,6 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="QuickBuy" />
+    <script>
+      // Makes the shop installable. Not on shared product links (/p/...), because the app opens the whole shop.
+      if (!location.pathname.startsWith('/p/')) {
+        document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: '/manifest.webmanifest' }))
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#fafafa" />
     <meta name="description" content="Dresses, toys, gifts and ornaments. Order on WhatsApp." />
