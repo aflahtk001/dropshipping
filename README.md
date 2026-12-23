@@ -6,18 +6,27 @@ An online shop where customers order on WhatsApp. Built with React, Vite, Tailwi
 
 - **Shop:** categories, search, saved items, product pages with bundles, sizes, colours and reviews
 - **Orders:** the Buy button opens WhatsApp with the product and the customer's choices filled in
-- **Sellers:** each seller logs in at `/admin` and manages only their own products
-- **Main admin:** can edit every product, and search or filter the list by seller
+- **Login:** no passwords. Admins and sellers get a code or a login link by email
+- **Sellers:** apply at `/sell`, and once approved log in at `/admin` and manage only their own products. One seller can have several emails
+- **Admins:** can edit every product, answer applications, and add or remove sellers and their emails
 
 ## Set up
 
 You need [Node.js](https://nodejs.org) 22.12 or newer and a [Supabase](https://supabase.com) project.
 
-1. **Create your own account first.** In Supabase, go to Authentication > Users > Add user. The oldest account becomes the main admin.
-2. **Set up the database.** Paste all of [`supabase/schema.sql`](supabase/schema.sql) into the SQL Editor and run it. It is safe to run again after an update.
-3. **Close sign-ups.** In Authentication > Sign In / Providers, turn off "Allow new users to sign up". Add sellers yourself with Add user.
-4. **Add your settings.** Copy `.env.example` to `.env` and fill in both values.
-5. **Start it:**
+1. **Set up the database.** Paste all of [`supabase/schema.sql`](supabase/schema.sql) into the SQL Editor and run it. It is safe to run again after an update.
+2. **Make yourself an admin.** Run this in the SQL Editor with your own email in small letters:
+
+   ```sql
+   insert into public.admin_emails (email) values ('you@example.com') on conflict do nothing;
+   ```
+
+3. **Set up email.** In Authentication > URL Configuration, set the Site URL to your site and add `https://your-site/admin` to the Redirect URLs, so login links open the right page. Supabase's own email service only reaches your project's team and sends 2 emails an hour. Before real sellers join, add an SMTP provider in Authentication > Emails > SMTP Settings.
+
+   To send a code as well as the link, add `{{ .Token }}` to both the "Magic link or OTP" and the "Confirm sign up" templates.
+4. **Check the sign-up settings.** In Authentication > Sign In / Providers, keep "Allow new users to sign up" and "Confirm email" on. The database refuses any email that isn't an admin's or an approved seller's.
+5. **Add your settings.** Copy `.env.example` to `.env` and fill in both values.
+6. **Start it:**
 
    ```
    npm install

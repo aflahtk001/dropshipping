@@ -1,14 +1,16 @@
+import { sellerLabel } from '../../lib/access'
+
 export const NO_SELLER = 'none'
 
-/** The sellers to choose from, by email, then the products without one: [{ id, label, count }] */
+/** The sellers to choose from, by business name, then the shop's own products: [{ id, label, count }] */
 export function sellerOptions(products, sellers) {
   const counts = {}
-  for (const { user_id } of products) {
-    const id = sellers[user_id] ? user_id : NO_SELLER
+  for (const { seller_id } of products) {
+    const id = sellers[seller_id] ? seller_id : NO_SELLER
     counts[id] = (counts[id] ?? 0) + 1
   }
   return Object.entries(counts)
-    .map(([id, count]) => ({ id, label: sellers[id] ?? 'No seller', count }))
+    .map(([id, count]) => ({ id, label: sellers[id] ? sellerLabel(sellers[id]) : 'Main shop', count }))
     .sort((a, b) => (a.id === NO_SELLER) - (b.id === NO_SELLER) || a.label.localeCompare(b.label))
 }
 

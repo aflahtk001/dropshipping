@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CaretLeftIcon, MagnifyingGlassMinusIcon, PencilSimpleLineIcon, PlusIcon, SignOutIcon, WarningIcon } from '@phosphor-icons/react'
+import { CaretLeftIcon, MagnifyingGlassMinusIcon, PencilSimpleLineIcon, PlusIcon, SignOutIcon, StorefrontIcon, WarningIcon } from '@phosphor-icons/react'
 import LoginForm from '../components/admin/LoginForm'
 import ProductForm from '../components/admin/ProductForm'
 import ProductList from '../components/admin/ProductList'
 import ReviewManager from '../components/admin/ReviewManager'
+import SellerManager from '../components/admin/SellerManager'
 import SellerFilter, { NO_SELLER, sellerOptions } from '../components/admin/SellerFilter'
 import ConfirmDialog from '../components/ConfirmDialog'
 import EmptyState from '../components/EmptyState'
@@ -14,17 +15,18 @@ import { ListSkeleton } from '../components/Skeletons'
 import { getCategory } from '../config/categoryFields'
 import { useStore } from '../context/StoreContext'
 import { useToast } from '../context/ToastContext'
-import { fetchIsAdmin, fetchSellerEmails } from '../lib/products'
+import { fetchAccess, fetchSellers, useSession } from '../lib/access'
 import { supabase } from '../lib/supabase'
 
 const WRAP = 'mx-auto w-full max-w-6xl px-4 md:px-8'
 
 export default function Admin() {
   const { products, refresh } = useStore()
-  const [session, setSession] = useState(undefined) // undefined while checking
-  const [role, setRole] = useState({}) // { userId, isAdmin } or { userId, error }
+  const session = useSession()
+  const [role, setRole] = useState({}) // { userId, access } or { userId, error }
   const [attempt, setAttempt] = useState(0)
-  const [sellers, setSellers] = useState(null) // { user id: email }, for the main admin only
+  const [people, setPeople] = useState(null) // { sellers, requests }, for admins only
+  const [tab, setTab] = useState('products') // products | sellers, for admins only
   // The search and the seller filter are kept while a product is being edited.
   const [query, setQuery] = useState('')
   const [sellerId, setSellerId] = useState('')
@@ -34,17 +36,12 @@ export default function Admin() {
   const [leaving, setLeaving] = useState(null) // { run }: what to do once the unsaved changes are given up
   const top = useRef(null)
 
-  useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
-    return () => data.subscription.unsubscribe()
-  }, [])
-
   const userId = session?.user.id
   useEffect(() => {
     if (!userId) return
     let current = true
-    fetchIsAdmin()
-      .then((isAdmin) => current && setRole({ userId, isAdmin }))
+    fetchAccess()
+      .then((access) => current && setRole({ userId, access }))
       .catch((error) => current && setRole({ userId, error }))
     return () => {
       current = false
@@ -53,7 +50,7 @@ export default function Admin() {
 
   useLayoutEffect(() => {
     top.current.scrollIntoView()
-  }, [editing])
+  }, [editing, tab])
 
   const showAll = () => {
     setQuery('')
@@ -70,30 +67,31 @@ export default function Admin() {
   const logOut = async () => {
     closeForm()
     showAll()
+    setTab('products')
+    setPeople(null)
     // "local" signs out this device only and works even if the session already expired.
     await supabase.auth.signOut({ scope: 'local' })
     toast('Logged out.', { icon: SignOutIcon })
   }
 
-  // The main admin manages every product, a seller only the ones they added.
+  // An admin manages every product, a seller only their own.
   // The database enforces the same rule for every change (supabase/schema.sql).
-  const { isAdmin, error: roleError } = role.userId === userId ? role : {}
-  const mine = products.filter((p) => userId && p.user_id === userId)
+  const { access, error: roleError } = role.userId === userId ? role : {}
+  const isAdmin = access?.admin
+  const mine = products.filter((p) => access && (p.seller_id ?? null) === access.seller_id)
   const managed = isAdmin ? products : mine
   const listTitle = isAdmin ? 'All products' : 'My products'
 
-  // Loaded again with the products, so a new seller's email shows up too.
+  const loadPeople = useCallback(async () => setPeople(await fetchSellers()), [])
+  // Loaded again when the admin opens a tab or comes back to this window, so new applications show up.
   useEffect(() => {
     if (!isAdmin) return
-    let current = true
-    fetchSellerEmails()
-      .then((emails) => current && setSellers(emails))
-      // The list still works without the emails.
-      .catch((error) => console.warn('Could not load seller emails:', error.message))
-    return () => {
-      current = false
-    }
-  }, [isAdmin, products])
+    const load = () => loadPeople().catch((error) => console.warn('Could not load sellers:', error.message))
+    load()
+    window.addEventListener('focus', load)
+    return () => window.removeEventListener('focus', load)
+  }, [isAdmin, tab, loadPeople])
+  const sellers = people && Object.fromEntries(people.sellers.map((s) => [s.id, s]))
 
   const options = isAdmin && sellers ? sellerOptions(products, sellers) : []
   // A seller whose last product was deleted is no longer an option, so everything shows again.
@@ -101,11 +99,24 @@ export default function Admin() {
   const term = query.trim().toLowerCase()
   const listed = managed.filter(
     (p) =>
-      (!filter || (sellers[p.user_id] ? p.user_id : NO_SELLER) === filter) &&
+      (!filter || (sellers[p.seller_id] ? p.seller_id : NO_SELLER) === filter) &&
       `${p.name}\n${p.main_highlight}\n${getCategory(p.category)?.label}`.toLowerCase().includes(term),
   )
 
   const reviewed = editing?.reviewsOf && managed.find((p) => p.id === editing.reviewsOf)
+
+  const tabs = isAdmin && people && (
+    <nav aria-label="Admin" className="mb-5 flex w-full rounded-full border border-line bg-white p-1 md:mb-8 md:w-fit">
+      {[['products', 'Products'], ['sellers', 'Sellers']].map(([id, label]) => (
+        <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition md:flex-none ${tab === id ? 'bg-ink text-white' : 'text-muted hover:text-text'}`}>
+          {label}
+          {id === 'sellers' && people.requests.length > 0 && (
+            <span aria-label={`${people.requests.length} waiting`} className="grid h-5 min-w-5 animate-beat place-items-center rounded-full bg-danger px-1.5 text-xs font-bold text-white tabular-nums">{people.requests.length}</span>
+          )}
+        </button>
+      ))}
+    </nav>
+  )
 
   let content
   if (session === undefined) content = <div className={`${WRAP} pt-4`}><ListSkeleton /></div>
@@ -132,8 +143,16 @@ export default function Admin() {
         </EmptyState>
       </div>
     )
-  } else if (isAdmin === undefined) content = <div className={`${WRAP} pt-4`}><ListSkeleton /></div>
-  else if (reviewed) content = <ReviewManager product={reviewed} />
+  } else if (!access) content = <div className={`${WRAP} pt-4`}><ListSkeleton /></div>
+  else if (!isAdmin && !access.seller_id) {
+    content = (
+      <div className={`${WRAP} pt-4`}>
+        <EmptyState icon={StorefrontIcon} title="This login has no access" text="Log out, then log in again with your email.">
+          <button onClick={logOut} className="pill bg-ink text-white">Log out</button>
+        </EmptyState>
+      </div>
+    )
+  } else if (reviewed) content = <ReviewManager product={reviewed} />
   else if (editing && !editing.reviewsOf) {
     content = (
       <>
@@ -151,9 +170,17 @@ export default function Admin() {
         />
       </>
     )
+  } else if (isAdmin && tab === 'sellers') {
+    content = (
+      <div className={`${WRAP} pt-3 pb-8 md:pt-8 md:pb-16`}>
+        {tabs}
+        <SellerManager {...people} products={products} refresh={loadPeople} />
+      </div>
+    )
   } else {
     content = (
       <div className={`${WRAP} pt-3 pb-8 md:pt-8 md:pb-16`}>
+        {tabs}
         <div className="mb-4 flex items-center justify-between md:mb-6">
           <h1 className="text-2xl font-bold md:text-3xl">
             {filter || term ? 'Products' : listTitle} {listed.length > 0 && <span className="text-base font-medium text-muted">{listed.length}</span>}
@@ -201,7 +228,7 @@ export default function Admin() {
         </div>
       </header>
       {/* A new key for each screen, so each one fades in. */}
-      <div key={!session ? 'login' : reviewed ? 'reviews' : editing ? 'form' : 'list'} className="animate-page">
+      <div key={!session ? 'login' : reviewed ? 'reviews' : editing ? 'form' : tab} className="animate-page">
         {content}
       </div>
       <Presence>

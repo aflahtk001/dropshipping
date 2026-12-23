@@ -1,17 +1,20 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { HeartIcon, HouseIcon, SquaresFourIcon } from '@phosphor-icons/react'
+import { HeartIcon, HouseIcon, SquaresFourIcon, UserIcon } from '@phosphor-icons/react'
 import { CATEGORIES } from '../config/categoryFields'
 import { useStore } from '../context/StoreContext'
+import { useSession } from '../lib/access'
 import Drawer from './Drawer'
+import LoginDrawer from './LoginDrawer'
 import Presence from './Presence'
 import SavedDrawer from './SavedDrawer'
 
-const ITEM = 'relative flex h-14 w-23 flex-col items-center justify-center gap-1 rounded-full text-xs font-semibold transition duration-300 active:scale-95'
+const ITEM = 'relative flex h-14 w-[min(5rem,calc((100vw-4rem)/4))] flex-col items-center justify-center gap-1 rounded-full text-xs max-[359px]:text-[11px] font-semibold transition duration-300 active:scale-95'
 
 /** The main menu on phones. Larger screens have SiteHeader. */
 export default function BottomNav({ isHome }) {
   const { products, savedProducts } = useStore()
+  const session = useSession()
   const [drawer, setDrawer] = useState(null)
   const close = () => setDrawer(null)
 
@@ -19,6 +22,7 @@ export default function BottomNav({ isHome }) {
     home: isHome && !drawer,
     categories: drawer === 'categories' || (!isHome && !drawer),
     saved: drawer === 'saved',
+    login: drawer === 'login',
   }
   const weight = (active) => (active ? 'fill' : 'regular')
   const tone = (active) => (active ? 'bg-ink text-white' : 'text-text')
@@ -55,6 +59,17 @@ export default function BottomNav({ isHome }) {
             </span>
             Saved
           </button>
+          {session ? (
+            <Link to="/admin" className={`${ITEM} ${tone(false)}`}>
+              <UserIcon weight="fill" className="size-5.5" aria-hidden />
+              Account
+            </Link>
+          ) : (
+            <button onClick={() => setDrawer('login')} className={`${ITEM} ${tone(isActive.login)}`}>
+              <UserIcon weight={weight(isActive.login)} className="size-5.5" aria-hidden />
+              Login
+            </button>
+          )}
         </div>
       </nav>
 
@@ -78,7 +93,7 @@ export default function BottomNav({ isHome }) {
               })}
             </ul>
           </Drawer>
-        ) : drawer === 'saved' && <SavedDrawer onClose={close} />}
+        ) : drawer === 'login' ? <LoginDrawer onClose={close} /> : drawer === 'saved' && <SavedDrawer onClose={close} />}
       </Presence>
     </>
   )

@@ -22,25 +22,18 @@ export async function saveProduct(id, values) {
   const query = id
     ? supabase.from('products').update(values).eq('id', id)
     : supabase.from('products').insert(values)
-  // RLS hides rows owned by another account instead of raising an error.
+  // RLS hides rows of another seller instead of raising an error.
   const saved = unwrap(await query.select().maybeSingle())
-  if (!saved) throw new Error('Only the account that added this product, or the main admin, can change it.')
+  if (!saved) throw new Error("Only this product's seller or an admin can change it.")
   return saved
 }
 
 export async function deleteProduct(product) {
   // RLS hides rows instead of raising an error, so check that a row really went away.
   const removed = unwrap(await supabase.from('products').delete().eq('id', product.id).select('id'))
-  if (!removed.length) throw new Error('Only the account that added this product, or the main admin, can delete it.')
+  if (!removed.length) throw new Error("Only this product's seller or an admin can delete it.")
   await deleteImages([...(product.images ?? []), ...(product.details?.reviews ?? []).flatMap((r) => r.images)])
 }
-
-/** Whether the signed-in account is the main admin, who can change every product. */
-export const fetchIsAdmin = async () => unwrap(await supabase.rpc('is_admin'))
-
-/** { user id: email } of everyone who has products. Empty unless the main admin asks. */
-export const fetchSellerEmails = async () =>
-  Object.fromEntries(unwrap(await supabase.rpc('seller_emails')).map((s) => [s.user_id, s.email]))
 
 export async function uploadImage(file) {
   const body = await compressToWebp(file)

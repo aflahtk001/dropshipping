@@ -7,6 +7,7 @@ import EmptyState from './components/EmptyState'
 import { ListSkeleton } from './components/Skeletons'
 import Home from './pages/Home'
 import ProductDetail from './pages/ProductDetail'
+import Sell from './pages/Sell'
 
 // Shoppers never need the admin code, so it loads only on /admin.
 const Admin = lazy(() => import('./pages/Admin'))
@@ -20,6 +21,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/product/:id" element={<ProductDetail />} />
+          <Route path="/sell" element={<Sell />} />
           <Route
             path="/admin"
             element={

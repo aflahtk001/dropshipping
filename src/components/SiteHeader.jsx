@@ -1,19 +1,25 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { HeartIcon } from '@phosphor-icons/react'
+import { HeartIcon, UserIcon } from '@phosphor-icons/react'
 import { CATEGORIES } from '../config/categoryFields'
 import { useStore } from '../context/StoreContext'
+import { useSession } from '../lib/access'
+import LoginDrawer from './LoginDrawer'
 import Presence from './Presence'
 import SavedDrawer from './SavedDrawer'
 import SearchBox from './SearchBox'
 
 const LINKS = [{ id: null, label: 'All' }, { id: 'new', label: 'New Arrivals' }, ...CATEGORIES]
 
+const PILL = 'pill min-h-12 shrink-0 border border-line bg-white hover:border-muted/50'
+
 /** The top bar on tablets and computers. Phones use the bottom bar instead. */
 export default function SiteHeader() {
   const { savedProducts } = useStore()
   const { pathname, search } = useLocation()
+  const session = useSession()
   const [saved, setSaved] = useState(false)
+  const [login, setLogin] = useState(false)
   const params = new URLSearchParams(pathname === '/' ? search : '')
   const current = pathname === '/' ? params.get('category') : undefined
 
@@ -45,14 +51,20 @@ export default function SiteHeader() {
             ))}
           </nav>
           <SearchBox className="ml-auto min-w-0 flex-1 lg:max-w-sm" />
-          <button onClick={() => setSaved(true)} aria-label={`Saved items, ${savedProducts.length}`} className="pill min-h-12 shrink-0 border border-line bg-white hover:border-muted/50">
+          <button onClick={() => setSaved(true)} aria-label={`Saved items, ${savedProducts.length}`} className={PILL}>
             <HeartIcon weight={savedProducts.length ? 'fill' : 'regular'} className="size-5" aria-hidden />
             Saved
             {savedProducts.length > 0 && <span key={savedProducts.length} className="animate-beat text-muted tabular-nums">{savedProducts.length}</span>}
           </button>
+          {session ? (
+            <Link to="/admin" className={`${PILL} -ml-3`}><UserIcon weight="fill" className="size-5" aria-hidden /> Account</Link>
+          ) : (
+            <button onClick={() => setLogin(true)} className={`${PILL} -ml-3`}><UserIcon className="size-5" aria-hidden /> Login</button>
+          )}
         </div>
       </header>
       <Presence>{saved && <SavedDrawer onClose={() => setSaved(false)} />}</Presence>
+      <Presence>{login && <LoginDrawer onClose={() => setLogin(false)} />}</Presence>
     </>
   )
 }

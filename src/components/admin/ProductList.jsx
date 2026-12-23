@@ -12,7 +12,7 @@ import Presence from '../Presence'
 import ProductImage from '../ProductImage'
 import { ListSkeleton } from '../Skeletons'
 
-/** `sellers` is { user id: email }. When given, each product shows who added it. */
+/** `sellers` is { seller id: seller }. When given, each product shows its seller's emails. */
 export default function ProductList({ products, sellers, onEdit, onReviews }) {
   const { status, error, refresh, retry } = useStore()
   const toast = useToast()
@@ -71,7 +71,7 @@ export default function ProductList({ products, sellers, onEdit, onReviews }) {
               <div className="min-w-0 pt-1 md:flex-1 md:pt-0">
                 <p className="truncate font-semibold">{product.name}</p>
                 {sellers && (
-                  <p className="truncate text-sm text-muted" title={sellers[product.user_id]}>{sellers[product.user_id] ?? 'No seller'}</p>
+                  <p className="truncate text-sm text-muted" title={sellers[product.seller_id]?.emails.join(', ')}>{sellers[product.seller_id]?.emails.join(', ') ?? 'Main shop'}</p>
                 )}
               </div>
               <p className="flex items-center gap-2 text-sm max-md:mt-1 md:grid md:w-52 md:shrink-0 md:grid-cols-[5.5rem_1fr_1rem] lg:w-64 lg:grid-cols-[7rem_1fr_1rem] lg:text-base">
