@@ -149,7 +149,7 @@ export function Accordion({ sections }) {
       {sections.map(({ key, label, section, text }) => {
         const open = key === openKey
         return (
-          <div key={key} data-open={open || undefined} className="scroll-mt-4 md:scroll-mt-36 lg:scroll-mt-25">
+          <div key={key} data-open={open || undefined} className="scroll-mt-4 md:scroll-mt-36 xl:scroll-mt-25">
             <h2>
               <button
                 type="button"

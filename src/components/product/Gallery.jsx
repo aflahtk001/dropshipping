@@ -30,7 +30,7 @@ export default function Gallery({ product, overlay, children }) {
 
   return (
     <div className="md:grid md:grid-cols-2 md:items-start md:gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
-      <div className="sticky top-0 md:top-36 lg:top-25 lg:flex lg:flex-row-reverse lg:gap-3">
+      <div className="sticky top-0 md:top-36 xl:top-25 lg:flex lg:flex-row-reverse lg:gap-3">
         <div className="relative min-w-0 md:overflow-hidden md:rounded-[28px] lg:flex-1">
           <div
             ref={track}

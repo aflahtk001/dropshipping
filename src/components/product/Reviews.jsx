@@ -12,7 +12,7 @@ export default function Reviews({ reviews, onPhoto }) {
   const average = averageRating(reviews).toFixed(1)
 
   return (
-    <section id="reviews" className="scroll-mt-4 md:scroll-mt-36 lg:scroll-mt-25">
+    <section id="reviews" className="scroll-mt-4 md:scroll-mt-36 xl:scroll-mt-25">
       <h2 className="mb-3 text-base font-bold md:text-xl">Customer Reviews</h2>
       <div className="flex items-center gap-4 rounded-3xl bg-(--card-bg) p-4 md:w-fit md:pr-8 text-(--card-text) ring-1 ring-(--badge-bg)">
         <p className="text-4xl leading-none font-bold tabular-nums">{average}</p>

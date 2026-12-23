@@ -34,9 +34,9 @@ export default function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 hidden border-b border-line bg-page md:block">
-        <div className="wrap flex flex-wrap items-center gap-x-6 pt-3 lg:flex-nowrap lg:py-3.5">
+        <div className="wrap flex flex-wrap items-center gap-x-6 pt-3 xl:flex-nowrap xl:py-3.5">
           <Link to="/" className="flex min-h-12 items-center text-2xl font-extrabold tracking-tight">Shop</Link>
-          <nav aria-label="Categories" className="order-last -mx-3 flex w-full gap-1 lg:order-none lg:mx-0 lg:w-auto">
+          <nav aria-label="Categories" className="order-last -mx-3 flex w-full gap-1 xl:order-none xl:mx-0 xl:w-auto">
             {LINKS.map(({ id, label }) => (
               <Link
                 key={label}
@@ -50,7 +50,7 @@ export default function SiteHeader() {
               </Link>
             ))}
           </nav>
-          <SearchBox className="ml-auto min-w-0 flex-1 lg:max-w-sm" />
+          <SearchBox className="ml-auto min-w-0 flex-1 xl:max-w-sm" />
           <button onClick={() => setSaved(true)} aria-label={`Saved items, ${savedProducts.length}`} className={PILL}>
             <HeartIcon weight={savedProducts.length ? 'fill' : 'regular'} className="size-5" aria-hidden />
             Saved
