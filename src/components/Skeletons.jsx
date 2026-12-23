@@ -16,9 +16,14 @@ export const HomeSkeleton = () => (
 )
 
 export const DetailSkeleton = () => (
-  <Loading className="space-y-3 px-3 pt-3 md:mx-auto md:grid md:max-w-[1280px] md:grid-cols-2 md:gap-6 md:space-y-0 md:px-8 md:pt-15 lg:grid-cols-[1.15fr_1fr] lg:gap-10">
-    <Bone className="aspect-[4/5] w-full rounded-[26px] md:max-h-[calc(100dvh-10rem)] lg:rounded-[30px]" />
-    <Bone className="h-120 rounded-[26px] lg:rounded-[30px]" />
+  <Loading className="md:mx-auto md:grid md:max-w-[1280px] md:grid-cols-2 md:gap-10 md:px-8 md:pt-10">
+    <Bone className="aspect-[4/5] w-full md:max-h-[calc(100dvh-10rem)] md:rounded-3xl" />
+    <div className="relative -mt-7 space-y-4 rounded-t-[28px] bg-page px-4 pt-7 md:mt-0 md:px-0">
+      <Bone className="h-7 w-20 rounded-full" />
+      <Bone className="h-8 w-3/4 rounded-full" />
+      <Bone className="h-8 w-28 rounded-full" />
+      <Bone className="h-36 rounded-3xl" />
+    </div>
   </Loading>
 )
 

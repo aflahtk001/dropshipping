@@ -16,8 +16,8 @@ export default function OptionSelector({ label, itemName, options, value, onChan
               key={name}
               aria-pressed={active}
               onClick={() => onChange(active ? undefined : name)}
-              className={`flex items-center justify-center gap-2 rounded-full border text-sm ${compact ? 'min-h-11 min-w-11 px-3.5' : 'min-h-12 min-w-14 px-5'} font-semibold transition active:scale-95 ${
-                active ? 'border-(--accent-bg) bg-(--accent-bg) text-(--accent-text)' : 'border-line bg-white hover:border-muted/60'
+              className={`flex items-center justify-center gap-2 border text-sm ${compact ? 'min-h-11 min-w-11 rounded-xl px-3' : 'min-h-12 min-w-14 rounded-2xl px-4'} font-semibold transition ${
+                active ? 'border-(--accent-bg) bg-(--accent-bg) text-(--accent-text)' : 'border-line bg-white'
               }`}
             >
               {option.hex && <span className="-ml-1 size-5 rounded-full border border-black/10 ring-1 ring-white/60" style={{ background: option.hex }} />}

@@ -42,11 +42,6 @@
   @apply mx-auto w-full max-w-[1440px] px-4 md:px-8;
 }
 
-/* The white surface used for product cards and the panels of the product page. */
-@utility panel {
-  @apply rounded-[26px] bg-white shadow-sm ring-1 shadow-black/5 ring-black/5 lg:rounded-[30px];
-}
-
 @utility input {
   @apply w-full rounded-2xl border border-line bg-white px-4 py-3 text-base text-text placeholder:text-muted/70 aria-invalid:border-danger;
 }

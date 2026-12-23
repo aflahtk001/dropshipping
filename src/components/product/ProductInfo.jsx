@@ -3,20 +3,12 @@ import { CaretDownIcon, CheckIcon, TagIcon } from '@phosphor-icons/react'
 import { splitNote } from '../../config/categoryFields'
 import { formatValue } from '../../lib/format'
 
-/** A titled block of the page. */
-export const Panel = ({ title, children }) => (
-  <section className="panel p-4 md:p-6">
-    <h2 className="mb-3 text-lg leading-6 font-bold md:text-xl">{title}</h2>
-    {children}
-  </section>
-)
-
 /** The most important facts, side by side. Icons, labels and values each share one line across the card. */
 export function Highlights({ fields, details }) {
   if (!fields.length) return null
   return (
     <dl
-      className="panel grid divide-x divide-line py-5 text-center"
+      className="grid divide-x divide-line rounded-3xl border border-line bg-white py-5 text-center"
       style={{ gridTemplateColumns: `repeat(${fields.length}, minmax(0, 1fr))` }}
     >
       {fields.map(({ key, label, short, type, icon: Icon = TagIcon }) => {
@@ -49,8 +41,9 @@ export function Highlights({ fields, details }) {
 export function Specs({ fields, details }) {
   if (!fields.length) return null
   return (
-    <Panel title="Product Details">
-      <dl className="-my-3 divide-y divide-line text-[15px]">
+    <section>
+      <h2 className="mb-3 text-base font-bold md:text-xl">Product Details</h2>
+      <dl className="divide-y divide-line rounded-3xl border border-line bg-white px-4 text-[15px]">
         {fields.map(({ key, label }) => (
           <div key={key} className="flex justify-between gap-6 py-3.5">
             <dt className="shrink-0 text-muted">{label}</dt>
@@ -58,7 +51,7 @@ export function Specs({ fields, details }) {
           </div>
         ))}
       </dl>
-    </Panel>
+    </section>
   )
 }
 
@@ -130,11 +123,12 @@ function SectionBody({ kind, text }) {
 
 /** One always-open section, for the content every buyer should see. */
 export const OpenSection = ({ label, section, text }) => (
-  <Panel title={label}>
+  <section>
+    <h2 className="mb-3 text-base font-bold md:text-xl">{label}</h2>
     <div className="text-[15px] leading-relaxed text-text/85">
       <SectionBody kind={section} text={text} />
     </div>
-  </Panel>
+  </section>
 )
 
 /** Sections that open and close, one at a time. The first one starts open. */
@@ -151,7 +145,7 @@ export function Accordion({ sections }) {
   }
 
   return (
-    <div className="panel divide-y divide-line px-4 md:px-6">
+    <div className="divide-y divide-line rounded-3xl border border-line bg-white px-4">
       {sections.map(({ key, label, section, text }) => {
         const open = key === openKey
         return (
@@ -163,7 +157,7 @@ export function Accordion({ sections }) {
                 aria-expanded={open}
                 aria-controls={`${id}-${key}-panel`}
                 onClick={() => setOpenKey(open ? null : key)}
-                className="flex min-h-15 w-full items-center justify-between gap-3 text-left text-base font-bold"
+                className="flex min-h-14 w-full items-center justify-between gap-3 text-left text-[15px] font-bold"
               >
                 {label}
                 <CaretDownIcon
