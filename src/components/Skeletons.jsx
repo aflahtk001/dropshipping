@@ -32,3 +32,10 @@ export const ListSkeleton = () => (
     {[0, 1, 2, 3].map((i) => <Bone key={i} className="h-28 rounded-3xl" />)}
   </Loading>
 )
+
+/** The product cards in admin. */
+export const CardListSkeleton = () => (
+  <Loading className="grid gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 lg:gap-5">
+    {[0, 1, 2, 3].map((i) => <Bone key={i} className="h-44 rounded-[26px] md:h-105" />)}
+  </Loading>
+)
